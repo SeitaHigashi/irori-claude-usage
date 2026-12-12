@@ -120,7 +120,7 @@ Column {
         }
       }
     }
-    Small { text: "Both shows the 5-hour and weekly numbers side by side (72 · 41%)." }
+    Small { text: "Both shows the 5-hour and weekly numbers side by side, 5-hour first." }
     Item { width: 1; height: 4 }
     Text { text: "Warn at"; font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
     Row {

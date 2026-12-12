@@ -30,7 +30,7 @@ Item {
     function onActiveChanged() { root.check(); }
   }
   Component.onCompleted: check()
-  function check() { if (api.active && st) st.refresh(5 * 60 * 1000); }
+  function check() { if (api?.active && st) st.refresh(5 * 60 * 1000); }
 
   Rectangle {
     anchors.fill: parent
