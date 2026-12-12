@@ -1,0 +1,10 @@
+{
+  "id": "claude-usage",
+  "name": "Claude usage",
+  "api": 1,
+  "state": "State.qml",
+  "items": [
+    { "kind": "island", "island": "right", "name": "Claude", "source": "Widget.qml", "panel": "Usage" },
+    { "kind": "panel", "island": "right", "name": "Usage", "source": "Panel.qml", "keys": true }
+  ]
+}
