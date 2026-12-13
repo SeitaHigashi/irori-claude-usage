@@ -10,7 +10,10 @@ Column {
   required property var api
   readonly property var st: api.state
   readonly property var t: api.theme
-  readonly property color warn: "#B03A2E"
+  // Colour mode: irori's theme tokens where this irori has them (fixed light values on older ones).
+  function ink(a) { return api?.theme?.ink ? api.theme.ink(a) : Qt.rgba(0, 0, 0, a); }
+  readonly property color card: api?.theme?.card ?? "white"
+  readonly property color warn: api?.theme?.danger ?? "#B03A2E"
   property double now: Date.now()
   width: 340
   spacing: 14
@@ -62,7 +65,7 @@ Column {
     property bool enabled_: true
     signal clicked()
     width: 28; height: 28; radius: 8
-    color: hover.containsMouse ? Qt.rgba(0, 0, 0, 0.09) : Qt.rgba(0, 0, 0, 0.05)
+    color: hover.containsMouse ? root.ink(0.09) : root.ink(0.05)
     opacity: enabled_ ? 1 : 0.4
     Icon { anchors.centerIn: parent; code: ib.code }
     MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -100,7 +103,7 @@ Column {
     Text { text: "Show on the island"; font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
     Rectangle {
       width: seg.implicitWidth + 6; height: 32; radius: 9
-      color: Qt.rgba(0, 0, 0, 0.05)
+      color: root.ink(0.05)
       Row {
         id: seg
         anchors.centerIn: parent
@@ -112,7 +115,7 @@ Column {
             required property string modelData
             readonly property bool on: (root.st?.show ?? "5 hours") === modelData
             width: optText.implicitWidth + 20; height: 26; radius: 7
-            color: on ? "white" : "transparent"
+            color: on ? root.card : "transparent"
             Text { id: optText; anchors.centerIn: parent; text: opt.modelData; font.family: root.t.font; font.pixelSize: 12
               font.weight: opt.on ? Font.DemiBold : Font.Normal; color: root.t.fg }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.api.set("show", opt.modelData) }
@@ -127,7 +130,7 @@ Column {
       spacing: 8
       Rectangle {
         width: 80; height: 30; radius: 8
-        color: "white"
+        color: root.card
         border.color: warnIn.activeFocus ? root.t.accent : root.t.outline
         TextInput {
           id: warnIn
@@ -193,7 +196,7 @@ Column {
         }
         Rectangle {
           width: parent.width; height: 6; radius: 3
-          color: Qt.rgba(0, 0, 0, 0.08)
+          color: root.ink(0.08)
           Rectangle {
             width: parent.width * Math.max(0, win.pct) / 100; height: parent.height; radius: 3
             color: win.low ? root.warn : root.t.accent
@@ -219,7 +222,7 @@ Column {
   }
 
   // ---- Footer ----
-  Rectangle { width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06); visible: !(root.st?.settingsOpen ?? false) }
+  Rectangle { width: parent.width; height: 1; color: root.ink(0.06); visible: !(root.st?.settingsOpen ?? false) }
   Item {
     visible: !(root.st?.settingsOpen ?? false)
     width: parent.width

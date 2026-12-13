@@ -9,7 +9,10 @@ Item {
   id: root
   required property var api
   readonly property var st: api.state
-  readonly property color warn: "#B03A2E"
+  // Colour mode: irori's theme tokens where this irori has them (fixed light values on older ones).
+  function ink(a) { return api?.theme?.ink ? api.theme.ink(a) : Qt.rgba(0, 0, 0, a); }
+  readonly property color card: api?.theme?.card ?? "white"
+  readonly property color warn: api?.theme?.danger ?? "#B03A2E"
 
   readonly property int five: st ? st.left(st.five, Date.now()) : -1
   readonly property int week: st ? st.left(st.week, Date.now()) : -1
@@ -35,14 +38,14 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: 9
-    color: root.api.panelOpen ? Qt.rgba(0, 0, 0, 0.07) : "transparent"
+    color: root.api.panelOpen ? root.ink(0.07) : "transparent"
   }
 
   component Ring: Shape {
     width: 16; height: 16
     preferredRendererType: Shape.CurveRenderer
     ShapePath {
-      strokeColor: Qt.rgba(0, 0, 0, 0.12); strokeWidth: 2.5; fillColor: "transparent"
+      strokeColor: root.ink(0.12); strokeWidth: 2.5; fillColor: "transparent"
       PathAngleArc { centerX: 8; centerY: 8; radiusX: 6; radiusY: 6; startAngle: 0; sweepAngle: 360 }
     }
     ShapePath {
