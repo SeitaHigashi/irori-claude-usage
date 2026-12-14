@@ -56,7 +56,7 @@ Column {
     property int code
     text: String.fromCodePoint(code)
     font.family: root.t.mono
-    font.pixelSize: 14
+    font.pixelSize: root.t.iconMd
     color: root.t.fg
   }
   component IconButton: Rectangle {
@@ -75,7 +75,7 @@ Column {
     width: parent.width
     wrapMode: Text.Wrap
     font.family: root.t.font
-    font.pixelSize: 11
+    font.pixelSize: root.t.textSm
     color: root.t.fgDim
   }
 
@@ -86,7 +86,7 @@ Column {
     Text {
       anchors.verticalCenter: parent.verticalCenter
       text: root.st?.settingsOpen ? "Claude usage · Settings" : "Claude usage"
-      font.family: root.t.font; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.t.fg
+      font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
     }
     IconButton {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -100,7 +100,7 @@ Column {
     visible: root.st?.settingsOpen ?? false
     width: parent.width
     spacing: 8
-    Text { text: "Show on the island"; font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
+    Text { text: "Show on the island"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
     Rectangle {
       width: seg.implicitWidth + 6; height: 32; radius: 9
       color: root.ink(0.05)
@@ -116,7 +116,7 @@ Column {
             readonly property bool on: (root.st?.show ?? "5 hours") === modelData
             width: optText.implicitWidth + 20; height: 26; radius: 7
             color: on ? root.card : "transparent"
-            Text { id: optText; anchors.centerIn: parent; text: opt.modelData; font.family: root.t.font; font.pixelSize: 12
+            Text { id: optText; anchors.centerIn: parent; text: opt.modelData; font.family: root.t.font; font.pixelSize: root.t.textMd
               font.weight: opt.on ? Font.DemiBold : Font.Normal; color: root.t.fg }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.api.set("show", opt.modelData) }
           }
@@ -125,7 +125,7 @@ Column {
     }
     Small { text: "Both shows the 5-hour and weekly numbers side by side, 5-hour first." }
     Item { width: 1; height: 4 }
-    Text { text: "Warn at"; font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
+    Text { text: "Warn at"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
     Row {
       spacing: 8
       Rectangle {
@@ -137,7 +137,7 @@ Column {
           anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
           verticalAlignment: TextInput.AlignVCenter
           horizontalAlignment: TextInput.AlignRight
-          font.family: root.t.mono; font.pixelSize: 12; color: root.t.fg
+          font.family: root.t.mono; font.pixelSize: root.t.textMd; color: root.t.fg
           selectByMouse: true
           validator: IntValidator { bottom: 0; top: 100 }
           text: String(root.st?.warnAt ?? 20)
@@ -149,7 +149,7 @@ Column {
         }
       }
       Text { anchors.verticalCenter: parent.verticalCenter; text: "% left or less turns red"
-        font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim }
+        font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim }
     }
   }
 
@@ -179,18 +179,18 @@ Column {
           Text {
             anchors.baseline: pctText.baseline
             text: win.modelData.label
-            font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg
+            font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg
           }
           Text {
             anchors.right: pctText.left; anchors.rightMargin: 8; anchors.baseline: pctText.baseline
             text: "left"
-            font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim
+            font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim
           }
           Text {
             id: pctText
             anchors.right: parent.right
             text: win.pct + "%"
-            font.family: root.t.mono; font.pixelSize: 16; font.weight: Font.Medium
+            font.family: root.t.mono; font.pixelSize: root.t.textXl; font.weight: Font.Medium
             color: win.low ? root.warn : root.t.fg
           }
         }
@@ -213,7 +213,7 @@ Column {
     visible: !(root.st?.settingsOpen ?? false) && text !== ""
     width: parent.width
     wrapMode: Text.Wrap
-    font.family: root.t.font; font.pixelSize: 12; lineHeight: 1.2
+    font.family: root.t.font; font.pixelSize: root.t.textMd; lineHeight: 1.2
     color: err === "failed" || err === "expired" ? root.warn : root.t.fg
     text: err === "login" ? "Log in with Claude Code first (no " + (root.st?.credFile ?? "").replace(/^\/home\/[^\/]+/, "~") + ")."
       : err === "expired" ? "Start Claude Code once to refresh the login."
@@ -231,7 +231,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       readonly property string plan: root.st?.plan ? root.st.plan.charAt(0).toUpperCase() + root.st.plan.slice(1) : ""
       text: [plan, root.st?.updatedAt ? "updated " + root.hm(root.st.updatedAt) : ""].filter(s => s).join(" · ")
-      font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim
+      font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim
     }
     IconButton {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

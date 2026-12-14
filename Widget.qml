@@ -67,7 +67,7 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       text: root.label
       font.family: root.api.theme.font
-      font.pixelSize: 12
+      font.pixelSize: root.api.theme.textMd
       font.weight: Font.Medium
       color: root.low ? root.warn : root.api.theme.fg
     }
@@ -82,7 +82,7 @@ Item {
       anchors.horizontalCenter: parent.horizontalCenter
       text: root.mode === "Both" ? root.five : root.label.replace("%", "")
       font.family: root.api.theme.font
-      font.pixelSize: 10
+      font.pixelSize: root.api.theme.textXs
       font.weight: Font.Medium
       color: root.low ? root.warn : root.api.theme.fg
     }
