@@ -23,6 +23,18 @@ If that doesn't help (no `claude`, or it couldn't renew), the panel asks you to 
 The numbers come from `api.anthropic.com/api/oauth/usage`, the endpoint behind `/usage`. It is not a
 public API and may change; the panel then says it couldn't read the usage.
 
+## AI tools
+
+With irori's AI tool registry (irori 0.7+), the plugin offers one tool to an AI (irori-agent, or any MCP client when
+irori's MCP server is on). It only reads, so it runs without asking (Settings › AI tools).
+
+| Tool | Does |
+|---|---|
+| `claude-usage.get` | Percent left of the 5-hour and weekly limits, and when each resets |
+
+It answers from the panel's last read when that is under a minute old, otherwise it reads once, the same way the
+panel does (renewing an expired login through `claude auth status`).
+
 ## Power
 
 Nothing runs while the island is hidden. The usage is read when the element comes on screen (at most
