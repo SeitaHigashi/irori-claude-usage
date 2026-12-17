@@ -216,7 +216,7 @@ Column {
     font.family: root.t.font; font.pixelSize: root.t.textMd; lineHeight: 1.2
     color: err === "failed" || err === "expired" ? root.warn : root.t.fg
     text: err === "login" ? "Log in with Claude Code first (no " + (root.st?.credFile ?? "").replace(/^\/home\/[^\/]+/, "~") + ")."
-      : err === "expired" ? "Start Claude Code once to refresh the login."
+      : err === "expired" ? "Couldn't renew the login: start Claude Code once."
       : err === "failed" ? (root.st?.hasData ? "Couldn't update. Values from " + root.hm(root.st.updatedAt) + "." : "Couldn't read the usage.")
       : (!(root.st?.hasData ?? false) ? (root.st?.busy ? "Loading…" : "") : "")
   }
