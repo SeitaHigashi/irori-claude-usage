@@ -137,4 +137,33 @@ QtObject {
     };
     x.send();
   }
+
+  // ---- For AI tools (tools/Get.qml) ----
+  // The numbers the panel shows, read again only when older than a minute. Nothing runs by itself.
+  property var aiWaiting: []
+  onBusyChanged: if (!busy && aiWaiting.length) Qt.callLater(aiFlush)
+  function aiFlush() {
+    if (busy) return;   // the renewal went on to fetch
+    const q = aiWaiting; aiWaiting = [];
+    for (const f of q) f();
+  }
+  function aiRefresh(done) {
+    if (hasData && Date.now() - updatedAt < 60000) { done(); return; }
+    aiWaiting = aiWaiting.concat([done]);
+    refresh();
+    if (!busy) Qt.callLater(aiFlush);   // no credentials: refresh() ended at once
+  }
+  function aiProblem() {
+    if (error === "login") return "Claude Code is not logged in on this computer (run claude and log in)";
+    if (error === "expired") return "the Claude Code login could not be renewed: start Claude Code once";
+    return "could not read the Claude usage (network or API error)";
+  }
+  function aiSummary() {
+    const now = Date.now();
+    const win = w => !w ? null : { left_percent: left(w, now), resets_at: w.resetsAt ? new Date(w.resetsAt).toISOString() : "",
+                                   resets_in_min: w.resetsAt ? Math.max(0, Math.round((w.resetsAt - now) / 60000)) : undefined };
+    const o = { plan, five_hour: win(five), weekly: win(week), updated_s_ago: updatedAt ? Math.round((now - updatedAt) / 1000) : undefined };
+    if (error) o.problem = aiProblem();
+    return o;
+  }
 }

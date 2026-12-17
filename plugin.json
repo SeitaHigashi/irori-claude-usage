@@ -6,5 +6,17 @@
   "items": [
     { "kind": "island", "island": "right", "name": "Claude", "source": "Widget.qml", "panel": "Usage" },
     { "kind": "panel", "island": "right", "name": "Usage", "source": "Panel.qml", "keys": true }
+  ],
+  "tools": [
+    {
+      "name": "get",
+      "title": "Claude usage: Limits left",
+      "source": "tools/Get.qml",
+      "description": "How much of the Claude plan's 5-hour and weekly usage limits is left (percent) and when each resets, for the Claude Code login on this computer.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "annotations": { "readOnlyHint": true },
+      "keywords": ["Claude", "Claude Code", "使用量", "残り", "上限", "リミット", "5時間", "週", "リセット", "usage", "limit", "quota", "remaining", "reset"],
+      "timeoutMs": 40000
+    }
   ]
 }
