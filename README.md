@@ -14,8 +14,11 @@ as Claude Code's `/usage`.
 [Claude Code](https://code.claude.com), logged in with a Claude subscription on the same machine.
 The plugin reads its login from `~/.claude/.credentials.json` (or `$CLAUDE_CONFIG_DIR`).
 
-The token is only read, never refreshed or stored elsewhere: refreshing it would log Claude Code out.
-If it has expired, start Claude Code once and the panel works again.
+The plugin never refreshes the token itself or stores it elsewhere: a refresh rotates the refresh
+token, and a write racing Claude Code's own could log it out. When the token has expired (it lasts
+about 8 hours), the plugin runs `claude auth status` once, so Claude Code renews the login with its own
+locks, and reads the file again. `claude` is looked up in a login shell's `PATH` and `~/.local/bin`.
+If that doesn't help (no `claude`, or it couldn't renew), the panel asks you to start Claude Code once.
 
 The numbers come from `api.anthropic.com/api/oauth/usage`, the endpoint behind `/usage`. It is not a
 public API and may change; the panel then says it couldn't read the usage.
@@ -23,7 +26,8 @@ public API and may change; the panel then says it couldn't read the usage.
 ## Power
 
 Nothing runs while the island is hidden. The usage is read when the element comes on screen (at most
-every 5 minutes), when the panel opens (at most every 60 seconds) and when you press refresh.
+every 5 minutes), when the panel opens (at most every 60 seconds) and when you press refresh. `claude`
+only starts when the token has expired, at most every 10 minutes (or when you press refresh).
 
 ## Install
 

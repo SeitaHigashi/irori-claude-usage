@@ -4,10 +4,12 @@ import Quickshell.Io
 
 // Shared by the element and the panel: how much of the Claude Pro / Max limits is left.
 // Reads Claude Code's login (~/.claude/.credentials.json) and asks the endpoint behind Claude
-// Code's /usage. The token is only read, never refreshed: a refresh rotates it and would log
-// Claude Code out. Claude Code itself writes a fresh one whenever it runs.
+// Code's /usage. This file never refreshes the token itself: a refresh rotates the refresh token, and
+// a write that races Claude Code's own would log it out. When the token has expired it runs
+// `claude auth status` once, so Claude Code renews it with its own locks, and reads the file again.
 // Power: nothing here runs on its own. refresh() is called when the element comes on screen
-// (at most every 5 min), when the panel opens (at most every 60 s) and by the refresh button.
+// (at most every 5 min), when the panel opens (at most every 60 s) and by the refresh button;
+// claude only starts when the token has expired, at most every renewEvery ms.
 QtObject {
   id: s
   required property var api
@@ -29,6 +31,8 @@ QtObject {
   property bool busy: false
   property string error: ""         // "" | "login" (no credentials) | "expired" | "failed"
   property bool settingsOpen: false
+  property double renewedAt: 0      // last time claude was started to renew the token
+  readonly property int renewEvery: 10 * 60 * 1000
   readonly property bool hasData: five !== null || week !== null
 
   // Percent left of a window at `now`; a window whose reset time has passed is full again.
@@ -61,17 +65,63 @@ QtObject {
     try { o = JSON.parse(creds.text())?.claudeAiOauth ?? null; } catch (e) {}
     if (!o?.accessToken) { error = "login"; return; }
     if (o.subscriptionType) plan = o.subscriptionType;
-    if (o.expiresAt && Date.now() >= o.expiresAt) { error = "expired"; return; }
+    if (o.expiresAt && Date.now() >= o.expiresAt) { renew(o.accessToken, maxAge === undefined); return; }
+    fetch(o.accessToken);
+  }
 
+  // Let Claude Code renew an expired login, then try again with whatever it wrote.
+  // `old`: the token that was refused; nothing changed → "expired" (start Claude Code by hand).
+  // `now`: the refresh button, which may try again before renewEvery has passed.
+  function renew(old, now) {
+    if (renewer.running) return;
+    if (!now && Date.now() - renewedAt < renewEvery) { error = "expired"; return; }
+    renewedAt = Date.now();
+    busy = true;
+    renewer.old = old;
+    renewer.running = true;
+    renewTimeout.restart();
+  }
+
+  property Process renewer: Process {
+    property string old: ""
+    // A login shell finds claude on NixOS (per-user profile) and ~/.local/bin (native installer).
+    command: ["sh", "-lc", "PATH=\"$PATH:$HOME/.local/bin\"; exec claude auth status --json"]
+    stdinEnabled: false
+    onExited: (code) => {
+      renewTimeout.stop();
+      s.busy = false;
+      s.creds.reload();
+      let o = null;
+      try { o = JSON.parse(s.creds.text())?.claudeAiOauth ?? null; } catch (e) {}
+      const fresh = o?.accessToken && o.accessToken !== old && !(o.expiresAt && Date.now() >= o.expiresAt);
+      if (!fresh) {
+        if (code !== 0) console.warn("claude-usage: claude auth status exited with " + code);
+        s.error = o?.accessToken ? "expired" : "login";
+        return;
+      }
+      s.fetch(o.accessToken);
+    }
+  }
+  // claude should answer in a few seconds; also covers sh never starting (no exited then).
+  property Timer renewTimeout: Timer {
+    interval: 30000
+    onTriggered: {
+      if (s.renewer.running) { s.renewer.signal(15); return; }
+      s.busy = false;
+      s.error = "expired";
+    }
+  }
+
+  function fetch(token) {
     busy = true;
     const x = new XMLHttpRequest();
     x.open("GET", url);
-    x.setRequestHeader("Authorization", "Bearer " + o.accessToken);
+    x.setRequestHeader("Authorization", "Bearer " + token);
     x.setRequestHeader("anthropic-beta", "oauth-2025-04-20");
     x.onreadystatechange = () => {
       if (x.readyState !== XMLHttpRequest.DONE) return;
       s.busy = false;
-      if (x.status === 401) { s.error = "expired"; return; }
+      if (x.status === 401) { s.renew(token); return; }
       let j = null;
       try { j = JSON.parse(x.responseText); } catch (e) {}
       const f = s.parseWindow(j?.five_hour), w = s.parseWindow(j?.seven_day);
