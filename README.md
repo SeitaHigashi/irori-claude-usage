@@ -16,7 +16,7 @@ The plugin reads its login from `~/.claude/.credentials.json` (or `$CLAUDE_CONFI
 
 The plugin never refreshes the token itself or stores it elsewhere: a refresh rotates the refresh
 token, and a write racing Claude Code's own could log it out. When the token has expired (it lasts
-about 8 hours), the plugin runs `claude auth status` once, so Claude Code renews the login with its own
+about 8 hours), the plugin runs `claude auth status --text` once, so Claude Code renews the login with its own
 locks, and reads the file again. `claude` is looked up in a login shell's `PATH` and `~/.local/bin`.
 If that doesn't help (no `claude`, or it couldn't renew), the panel asks you to start Claude Code once.
 
@@ -33,7 +33,7 @@ irori's MCP server is on). It only reads, so it runs without asking (Settings â€
 | `claude-usage.get` | Percent left of the 5-hour and weekly limits, and when each resets |
 
 It answers from the panel's last read when that is under a minute old, otherwise it reads once, the same way the
-panel does (renewing an expired login through `claude auth status`).
+panel does (renewing an expired login through `claude auth status --text`).
 
 ## Power
 

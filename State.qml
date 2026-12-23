@@ -6,7 +6,7 @@ import Quickshell.Io
 // Reads Claude Code's login (~/.claude/.credentials.json) and asks the endpoint behind Claude
 // Code's /usage. This file never refreshes the token itself: a refresh rotates the refresh token, and
 // a write that races Claude Code's own would log it out. When the token has expired it runs
-// `claude auth status` once, so Claude Code renews it with its own locks, and reads the file again.
+// `claude auth status --text` once, so Claude Code renews it with its own locks, and reads the file again.
 // Power: nothing here runs on its own. refresh() is called when the element comes on screen
 // (at most every 5 min), when the panel opens (at most every 60 s) and by the refresh button;
 // claude only starts when the token has expired, at most every renewEvery ms.
@@ -85,7 +85,8 @@ QtObject {
   property Process renewer: Process {
     property string old: ""
     // A login shell finds claude on NixOS (per-user profile) and ~/.local/bin (native installer).
-    command: ["sh", "-lc", "PATH=\"$PATH:$HOME/.local/bin\"; exec claude auth status --json"]
+    // --text, not --json: --json only reports the saved login and exits without renewing it.
+    command: ["sh", "-lc", "PATH=\"$PATH:$HOME/.local/bin\"; exec claude auth status --text"]
     stdinEnabled: false
     onExited: (code) => {
       renewTimeout.stop();
