@@ -46,6 +46,7 @@ QtObject {
   property FileView creds: FileView {
     path: s.credFile
     blockLoading: true
+    blockAllReads: true   // blockLoading covers only the first load: text() right after reload() was the old file
     printErrors: false
   }
 
