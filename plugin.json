@@ -3,6 +3,10 @@
   "name": "Claude usage",
   "api": 1,
   "state": "State.qml",
+  "settings": [
+    {"type": "choice", "key": "show", "label": "Show on the island", "hint": "Both: 5-hour first, then weekly", "options": ["5 hours", "Weekly", "Both"], "default": "5 hours"},
+    {"type": "number", "key": "warnAt", "label": "Warn at", "hint": "This much left or less turns red", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 20}
+  ],
   "items": [
     { "kind": "island", "island": "right", "name": "Claude", "source": "Widget.qml", "panel": "Usage" },
     { "kind": "panel", "island": "right", "name": "Usage", "source": "Panel.qml", "keys": true }

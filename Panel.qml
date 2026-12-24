@@ -19,7 +19,6 @@ Column {
   spacing: 14
 
   Component.onCompleted: if (api.active) st?.refresh(60 * 1000)
-  Component.onDestruction: if (st) st.settingsOpen = false
   Connections {
     target: root.api
     function onActiveChanged() { if (root.api.active) root.st?.refresh(60 * 1000); }
@@ -85,77 +84,19 @@ Column {
     height: 28
     Text {
       anchors.verticalCenter: parent.verticalCenter
-      text: root.st?.settingsOpen ? "Claude usage · Settings" : "Claude usage"
+      text: "Claude usage"
       font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
     }
     IconButton {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-      code: root.st?.settingsOpen ? 0xF0156 : 0xF0493   // close / cog
-      onClicked: root.st.settingsOpen = !root.st.settingsOpen
-    }
-  }
-
-  // ---- Settings ----
-  Column {
-    visible: root.st?.settingsOpen ?? false
-    width: parent.width
-    spacing: 8
-    Text { text: "Show on the island"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
-    Rectangle {
-      width: seg.implicitWidth + 6; height: 32; radius: 9
-      color: root.ink(0.05)
-      Row {
-        id: seg
-        anchors.centerIn: parent
-        spacing: 3
-        Repeater {
-          model: ["5 hours", "Weekly", "Both"]
-          Rectangle {
-            id: opt
-            required property string modelData
-            readonly property bool on: (root.st?.show ?? "5 hours") === modelData
-            width: optText.implicitWidth + 20; height: 26; radius: 7
-            color: on ? root.card : "transparent"
-            Text { id: optText; anchors.centerIn: parent; text: opt.modelData; font.family: root.t.font; font.pixelSize: root.t.textMd
-              font.weight: opt.on ? Font.DemiBold : Font.Normal; color: root.t.fg }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.api.set("show", opt.modelData) }
-          }
-        }
-      }
-    }
-    Small { text: "Both shows the 5-hour and weekly numbers side by side, 5-hour first." }
-    Item { width: 1; height: 4 }
-    Text { text: "Warn at"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
-    Row {
-      spacing: 8
-      Rectangle {
-        width: 80; height: 30; radius: 8
-        color: root.card
-        border.color: warnIn.activeFocus ? root.t.accent : root.t.outline
-        TextInput {
-          id: warnIn
-          anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
-          verticalAlignment: TextInput.AlignVCenter
-          horizontalAlignment: TextInput.AlignRight
-          font.family: root.t.mono; font.pixelSize: root.t.textMd; color: root.t.fg
-          selectByMouse: true
-          validator: IntValidator { bottom: 0; top: 100 }
-          text: String(root.st?.warnAt ?? 20)
-          onEditingFinished: {
-            const v = parseInt(text);
-            if (!isNaN(v) && v !== root.st.warnAt) root.api.set("warnAt", v);
-            text = Qt.binding(() => String(root.st?.warnAt ?? 20));
-          }
-        }
-      }
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "% left or less turns red"
-        font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim }
+      code: 0xF0493   // cog
+      onClicked: root.api.openSettings()
     }
   }
 
   // ---- Windows ----
   Column {
-    visible: !(root.st?.settingsOpen ?? false) && (root.st?.hasData ?? false)
+    visible: (root.st?.hasData ?? false)
     width: parent.width
     spacing: 14
     opacity: root.st?.error ? 0.45 : 1
@@ -210,7 +151,7 @@ Column {
   // ---- Messages ----
   Text {
     readonly property string err: root.st?.error ?? ""
-    visible: !(root.st?.settingsOpen ?? false) && text !== ""
+    visible: text !== ""
     width: parent.width
     wrapMode: Text.Wrap
     font.family: root.t.font; font.pixelSize: root.t.textMd; lineHeight: 1.2
@@ -222,9 +163,8 @@ Column {
   }
 
   // ---- Footer ----
-  Rectangle { width: parent.width; height: 1; color: root.ink(0.06); visible: !(root.st?.settingsOpen ?? false) }
+  Rectangle { width: parent.width; height: 1; color: root.ink(0.06) }
   Item {
-    visible: !(root.st?.settingsOpen ?? false)
     width: parent.width
     height: 28
     Text {

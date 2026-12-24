@@ -30,7 +30,6 @@ QtObject {
   property double triedAt: 0
   property bool busy: false
   property string error: ""         // "" | "login" (no credentials) | "expired" | "failed"
-  property bool settingsOpen: false
   property double renewedAt: 0      // last time claude was started to renew the token
   readonly property int renewEvery: 10 * 60 * 1000
   readonly property bool hasData: five !== null || week !== null
