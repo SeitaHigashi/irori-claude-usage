@@ -7,7 +7,7 @@ as Claude Code's `/usage`.
 - **Right island:** a small ring and the percent left of the 5-hour window (or the weekly one, or
   both). It turns red at or below 20% (adjustable). A click opens the panel.
 - **Panel:** each window's percent left, a bar and when it resets; plan, last update and a refresh
-  button. The gear chooses what the island shows and the warning level.
+  button. The gear opens its page in irori Settings (irori 0.20 or later), which chooses what the island shows and the warning level.
 
 ## Requirements
 
