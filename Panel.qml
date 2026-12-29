@@ -62,13 +62,15 @@ Column {
     id: ib
     property int code
     property bool enabled_: true
+    property string tip
     signal clicked()
-    width: 28; height: 28; radius: 8
-    color: hover.containsMouse ? root.ink(0.09) : root.ink(0.05)
+    width: 28; height: 28; radius: root.t.radiusSm ?? 8
+    color: hover.containsMouse && !root.api.feedback ? root.ink(0.09) : root.ink(0.05)
     opacity: enabled_ ? 1 : 0.4
     Icon { anchors.centerIn: parent; code: ib.code }
     MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-      onClicked: if (ib.enabled_) ib.clicked() }
+      onClicked: if (ib.enabled_) ib.clicked()
+      Component.onCompleted: if (root.api.feedback) root.api.feedback(hover, { tip: ib.tip }) }
   }
   component Small: Text {
     width: parent.width
@@ -90,6 +92,7 @@ Column {
     IconButton {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
       code: 0xF0493   // cog
+      tip: "Settings"
       onClicked: root.api.openSettings()
     }
   }
@@ -176,6 +179,7 @@ Column {
     IconButton {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
       code: 0xF0450   // refresh
+      tip: "Refresh"
       enabled_: !(root.st?.busy ?? false)
       onClicked: root.st.refresh()
     }
