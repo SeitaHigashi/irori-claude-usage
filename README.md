@@ -9,6 +9,8 @@ as Claude Code's `/usage`.
 - **Panel:** each window's percent left, a bar and when it resets; plan, last update and a refresh
   button. The gear opens its page in irori Settings (irori 0.20 or later), which chooses what the island shows and the warning level.
 
+Needs irori 0.41 or later (panel sizes on the widget grid).
+
 ## Requirements
 
 [Claude Code](https://code.claude.com), logged in with a Claude subscription on the same machine.

@@ -1,8 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-// The Claude usage panel under the right island: per window the percent left, a bar and when it
-// resets; plan, last update and a refresh button at the bottom. The gear shows the settings.
+// The Claude usage panel under the right island (widget grid 1x3): per window the percent left, a bar and when it
+// resets; plan, last update and a refresh button at the bottom. The gear shows the settings. The host gives it
+// the widget's width and height; the content sits at the top.
 // It exists only while open. Opening it reads the usage if the last read is older than 60 s;
 // the "in 2 h 10 min" text is redrawn once a minute while it is open.
 Column {
@@ -15,7 +16,6 @@ Column {
   readonly property color card: api?.theme?.card ?? "white"
   readonly property color warn: api?.theme?.danger ?? "#B03A2E"
   property double now: Date.now()
-  width: 340
   spacing: 14
 
   Component.onCompleted: if (api.active) st?.refresh(60 * 1000)
