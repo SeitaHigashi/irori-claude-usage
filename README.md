@@ -73,6 +73,18 @@ The flake exports the plugin as `packages.<system>.default`, for irori's home-ma
 
 It still starts off: switch it on in Settings › Plugins.
 
+## Develop
+
+```sh
+nix develop path:.        # path:. works around Nix's libgit2 not opening a SHA-256 repository
+qsdev up                  # VM with this checkout at ~/.config/irori/plugins/claude-usage
+qsdev enable claude-usage # first boot / fresh guest disk
+qsdev reload              # after editing QML (9p does not forward inotify)
+plugin-lint               # irori's plugin components check + qmllint syntax check
+```
+
+`claude` itself is not installed in the VM: copy `~/.claude/.credentials.json` into the guest or test the UI states.
+
 ## License
 
 MIT
